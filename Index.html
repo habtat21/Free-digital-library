@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meskel Digital Library</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --ink:#1B2A41; --ink-light:#2E415C; --parchment:#F1E9D2; --card:#FBF6E9;
+  --burgundy:#7A2E2E; --burgundy-dark:#5E2222; --brass:#B08D57; --sage:#5B6F5B;
+  --ink-text:#2A2A26; --muted:#736B58; --radius:2px;
+  --shadow:0 1px 0 rgba(27,42,65,0.05), 0 8px 20px -12px rgba(27,42,65,0.25);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0; background:var(--parchment); color:var(--ink-text); font-family:'Lora', serif; font-size:16px; line-height:1.6;}
+h1,h2,h3,h4{font-family:'Fraunces', serif; color:var(--ink); margin:0 0 .4em; letter-spacing:-.01em;}
+a{color:var(--burgundy);}
+a:hover{color:var(--burgundy-dark);}
+.mono{font-family:'IBM Plex Mono', monospace;}
+.wrap{max-width:1080px; margin:0 auto; padding:0 24px; position:relative; z-index:1;}
+header.site{background:var(--ink); color:var(--parchment); border-bottom:4px solid var(--brass);}
+header.site .wrap{display:flex; align-items:center; justify-content:space-between; padding-top:18px; padding-bottom:18px; flex-wrap:wrap; gap:12px;}
+.brand{display:flex; align-items:baseline; gap:10px;}
+.brand .mark{font-family:'Fraunces', serif; font-weight:700; font-size:1.6rem; color:var(--parchment);}
+.brand .tagline{font-family:'IBM Plex Mono', monospace; font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--brass);}
+nav.main a{color:var(--parchment); text-decoration:none; margin-left:22px; font-family:'IBM Plex Mono', monospace; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; border-bottom:1px solid transparent; padding-bottom:3px;}
+nav.main a:hover, nav.main a.active{border-bottom-color:var(--brass); color:#fff;}
+.hero{background:linear-gradient(180deg, var(--ink) 0%, var(--ink) 60%, var(--parchment) 60%); padding-top:56px;}
+.hero .wrap{padding-bottom:0;}
+.hero-inner{background:var(--card); border:1px solid var(--brass); box-shadow:var(--shadow); padding:40px 44px; display:grid; grid-template-columns:1.3fr 1fr; gap:32px; align-items:center;}
+.hero-inner h1{font-size:2.3rem; line-height:1.1;}
+.hero-inner p.lede{color:var(--muted); font-size:1.05rem; max-width:46ch;}
+.stamp-box{border:1.5px dashed var(--brass); padding:16px 18px; font-family:'IBM Plex Mono', monospace; color:var(--ink-light); transform:rotate(-1.2deg); background:#fffdf7;}
+.stamp-box .stamp-title{font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--burgundy); margin-bottom:8px; border-bottom:1px solid var(--brass); padding-bottom:6px;}
+.stamp-box dl{display:grid; grid-template-columns:auto 1fr; gap:4px 10px; font-size:.85rem; margin:0;}
+.stamp-box dt{color:var(--muted);}
+.stamp-box dd{margin:0; font-weight:500;}
+.btn{display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:.8rem; letter-spacing:.05em; text-transform:uppercase; padding:11px 20px; background:var(--burgundy); color:#fff; text-decoration:none; border:none; cursor:pointer; border-radius:var(--radius); transition:background .15s ease;}
+.btn:hover{background:var(--burgundy-dark); color:#fff;}
+.btn.ghost{background:transparent; color:var(--ink); border:1.5px solid var(--ink);}
+.btn.ghost:hover{background:var(--ink); color:#fff;}
+.search-row{display:flex; gap:10px; margin:28px 0 6px; flex-wrap:wrap;}
+input[type="text"], input[type="password"], select, textarea{font-family:'Lora', serif; font-size:.95rem; padding:10px 12px; border:1.5px solid var(--brass); background:#fffdf7; color:var(--ink-text); border-radius:var(--radius);}
+input:focus, select:focus, textarea:focus{outline:2px solid var(--burgundy); outline-offset:1px;}
+.search-row input[type="text"]{flex:1; min-width:220px;}
+.section{padding:52px 0;}
+.section-head{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:26px; border-bottom:2px solid var(--ink); padding-bottom:10px;}
+.section-head h2{margin:0; font-size:1.5rem;}
+.section-head .count{font-family:'IBM Plex Mono', monospace; font-size:.75rem; color:var(--muted);}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 30px;}
+.chip{font-family:'IBM Plex Mono', monospace; font-size:.72rem; letter-spacing:.04em; text-transform:uppercase; padding:6px 12px; border:1px solid var(--sage); color:var(--sage); background:transparent; cursor:pointer; border-radius:20px;}
+.chip.active, .chip:hover{background:var(--sage); color:#fff;}
+.catalog-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:20px;}
+.card{background:var(--card); border:1px solid #d8cba3; border-top:5px solid var(--brass); box-shadow:var(--shadow); padding:18px 18px 16px; display:flex; flex-direction:column; gap:8px; text-decoration:none; color:inherit; transition:transform .12s ease, box-shadow .12s ease; position:relative; cursor:pointer;}
+.card:hover{transform:translateY(-3px); box-shadow:0 14px 26px -14px rgba(27,42,65,.35);}
+.card .call{font-family:'IBM Plex Mono', monospace; font-size:.72rem; color:var(--burgundy); letter-spacing:.03em;}
+.card h3{font-size:1.05rem; margin:0;}
+.card .author{color:var(--muted); font-size:.85rem; font-style:italic;}
+.card .desc{font-size:.86rem; color:var(--ink-text); flex:1;}
+.card .foot{display:flex; justify-content:space-between; align-items:center; font-family:'IBM Plex Mono', monospace; font-size:.7rem; margin-top:6px;}
+.status{padding:2px 8px; border-radius:20px; letter-spacing:.04em; text-transform:uppercase;}
+.status.avail{background:#e4ede0; color:#345a2f;}
+.status.out{background:#f3e2e2; color:var(--burgundy-dark);}
+.features{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+.feature{border-left:3px solid var(--brass); padding-left:16px;}
+.feature h4{font-size:1.05rem; margin-bottom:6px;}
+.feature p{color:var(--muted); font-size:.9rem; margin:0;}
+.form-card{background:var(--card); border:1px solid var(--brass); box-shadow:var(--shadow); padding:32px; max-width:460px; margin:0 auto;}
+.form-card h2{margin-bottom:6px;}
+.form-card .sub{color:var(--muted); font-size:.88rem; margin-bottom:22px;}
+.field{display:flex; flex-direction:column; gap:6px; margin-bottom:16px;}
+.field label{font-family:'IBM Plex Mono', monospace; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-light);}
+.msg{padding:10px 12px; font-size:.85rem; border-radius:var(--radius); margin-bottom:14px; display:none;}
+.msg.show{display:block;}
+.msg.ok{background:#e4ede0; color:#345a2f; border:1px solid #345a2f;}
+.msg.err{background:#f3e2e2; color:var(--burgundy-dark); border:1px solid var(--burgundy-dark);}
+.detail{display:grid; grid-template-columns:220px 1fr; gap:30px;}
+.spine{background:linear-gradient(135deg, var(--burgundy), var(--burgundy-dark)); color:#fbf6e9; min-height:280px; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; font-family:'Fraunces',serif; font-size:1.1rem; padding:20px; text-align:center; border:1px solid var(--brass);}
+.detail-body dl.meta{display:grid; grid-template-columns:auto 1fr; gap:6px 14px; font-family:'IBM Plex Mono', monospace; font-size:.82rem; margin:16px 0 22px;}
+.detail-body dt{color:var(--muted);}
+.detail-body dd{margin:0;}
+footer.site{background:var(--ink); color:var(--parchment); margin-top:60px; padding:30px 0; border-top:4px solid var(--brass);}
+footer.site .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:.82rem;}
+footer.site a{color:var(--brass);}
+@media (max-width:760px){
+  .hero-inner{grid-template-columns:1fr;}
+  .features{grid-template-columns:1fr;}
+  .detail{grid-template-columns:1fr;}
+  .spine{writing-mode:horizontal-tb; min-height:auto;}
+  nav.main{width:100%; display:flex; flex-wrap:wrap;}
+  nav.main a{margin-left:0; margin-right:16px;}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important; scroll-behavior:auto !important;} }
+a:focus-visible, button:focus-visible, .card:focus-visible{outline:2px solid var(--burgundy); outline-offset:2px;}
+.view{display:none;}
+.view.active{display:block;}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark">Meskel Digital Library</span>
+      <span class="tagline">Est. catalog online 2026</span>
+    </div>
+    <nav class="main">
+      <a href="#home" data-route="home">Home</a>
+      <a href="#catalog" data-route="catalog">Catalog</a>
+      <a href="#login" data-route="login">Login</a>
+      <a href="#about" data-route="about">About</a>
+      <a href="#contact" data-route="contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HOME VIEW -->
+<div class="view" id="view-home">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-inner">
+        <div>
+          <h1>Every book has a card. Every card, a home.</h1>
+          <p class="lede">Search the full catalog, check what's on the shelf right now, and reserve a title before you walk in — built for students who don't have time to guess.</p>
+          <form id="homeSearchForm" class="search-row" role="search">
+            <input type="text" id="homeSearchInput" placeholder="Search by title, author, or call number…" aria-label="Search the catalog">
+            <button class="btn" type="submit">Search</button>
+          </form>
+          <a class="btn ghost" href="#catalog" style="margin-top:8px; display:inline-block;">Browse full catalog →</a>
+        </div>
+        <div class="stamp-box">
+          <div class="stamp-title">Library Card · Demo</div>
+          <dl>
+            <dt>Member</dt><dd>Guest Reader</dd>
+            <dt>Titles held</dt><dd>12 in catalog</dd>
+            <dt>Status</dt><dd>Active</dd>
+            <dt>Renews</dt><dd>Every term</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>On the shelf this week</h2><span class="count">Available titles</span></div>
+      <div class="catalog-grid" id="featuredGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="wrap">
+      <div class="section-head"><h2>What the library does</h2></div>
+      <div class="features">
+        <div class="feature"><h4>Search the shelf</h4><p>Filter twelve titles across seven subjects by keyword, author, or Dewey-style call number.</p></div>
+        <div class="feature"><h4>Check availability</h4><p>Every card shows exactly how many copies are free before you make the trip.</p></div>
+        <div class="feature"><h4>Reserve online</h4><p>Request a hold from any book's page — no server required for this demo build.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- CATALOG VIEW -->
+<div class="view" id="view-catalog">
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>Full catalog</h2><span class="count" id="resultCount"></span></div>
+      <div class="search-row"><input type="text" id="searchInput" placeholder="Search by title, author, or call number…" aria-label="Search catalog"></div>
+      <div class="chips">
+        <button class="chip active" data-genre="All">All</button>
+        <button class="chip" data-genre="Fiction">Fiction</button>
+        <button class="chip" data-genre="Computer Science">Computer Science</button>
+        <button class="chip" data-genre="Culture">Culture</button>
+        <button class="chip" data-genre="Poetry">Poetry</button>
+        <button class="chip" data-genre="Economics">Economics</button>
+        <button class="chip" data-genre="Science">Science</button>
+        <button class="chip" data-genre="Education">Education</button>
+        <button class="chip" data-genre="History">History</button>
+      </div>
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- BOOK DETAIL VIEW -->
+<div class="view" id="view-book">
+  <section class="section">
+    <div class="wrap">
+      <p><a href="#catalog">← Back to catalog</a></p>
+      <div id="bookDetail"></div>
+    </div>
+  </section>
+</div>
+
+<!-- LOGIN VIEW -->
+<div class="view" id="view-login">
+  <section class="section">
+    <div class="wrap">
+      <div class="form-card">
+        <h2>Member login</h2>
+        <p class="sub">Demo account — username <strong>student</strong>, password <strong>library2026</strong>. No data leaves this page.</p>
+        <div id="loginMsg" class="msg"></div>
+        <form id="loginForm">
+          <div class="field"><label for="username">Username</label><input type="text" id="username" required></div>
+          <div class="field"><label for="password">Password</label><input type="password" id="password" required></div>
+          <button class="btn" type="submit">Log in</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ABOUT VIEW -->
+<div class="view" id="view-about">
+  <section class="section">
+    <div class="wrap" style="max-width:760px;">
+      <h2>About this project</h2>
+      <p>Meskel Digital Library is a student project built to demonstrate a working catalog website: search, genre filtering, a book detail view, and a login screen, all running on plain HTML, CSS, and JavaScript with no server or database.</p>
+      <p>The card-catalog visual language — call numbers, spine labels, and a stamped library card — is drawn from the physical index cards this kind of system replaces. The twelve titles in the catalog are sample data for demonstration only.</p>
+      <h3 style="margin-top:32px;">Built with</h3>
+      <ul><li>Semantic HTML5</li><li>CSS (custom properties, grid, no framework)</li><li>Vanilla JavaScript for search, filtering, and form handling</li></ul>
+    </div>
+  </section>
+</div>
+
+<!-- CONTACT VIEW -->
+<div class="view" id="view-contact">
+  <section class="section">
+    <div class="wrap">
+      <div class="form-card">
+        <h2>Contact the desk</h2>
+        <p class="sub">Questions about a title, a hold, or your account.</p>
+        <div id="contactMsg" class="msg"></div>
+        <form id="contactForm">
+          <div class="field"><label for="cname">Name</label><input type="text" id="cname" required></div>
+          <div class="field"><label for="cemail">Email</label><input type="text" id="cemail" required></div>
+          <div class="field"><label for="cmessage">Message</label><textarea id="cmessage" rows="4" required></textarea></div>
+          <button class="btn" type="submit">Send message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© 2026 Meskel Digital Library — a student project</span>
+    <span><a href="#about">About this project</a></span>
+  </div>
+</footer>
+
+<script>
+const BOOKS = [
+  {id:1, title:"Notes from the Hidden Valley", author:"T. Bekele", genre:"Fiction", year:2018, call:"813.6 BEK", copies:3, available:2, summary:"A quiet novel about a family returning to the highlands to rebuild a home lost to time, told across three generations."},
+  {id:2, title:"Principles of Database Systems", author:"R. Alemu & K. Fisseha", genre:"Computer Science", year:2021, call:"005.74 ALE", copies:5, available:5, summary:"An undergraduate text covering relational theory, normalization, indexing, and transaction management with worked examples."},
+  {id:3, title:"The Coffee Ceremony", author:"S. Tadesse", genre:"Culture", year:2015, call:"394.1 TAD", copies:2, available:0, summary:"An illustrated study of the Ethiopian coffee ceremony as a social ritual, with interviews from six regions."},
+  {id:4, title:"Foundations of Algorithms", author:"M. Girma", genre:"Computer Science", year:2019, call:"005.1 GIR", copies:4, available:1, summary:"Covers asymptotic analysis, divide-and-conquer, greedy methods, dynamic programming, and graph algorithms."},
+  {id:5, title:"Rivers That Remember", author:"H. Worku", genre:"Poetry", year:2020, call:"891.6 WOR", copies:2, available:2, summary:"A collection of free verse tracing the Awash river from its source to the Rift Valley lakes."},
+  {id:6, title:"Small Business, Big Ledger", author:"F. Assefa", genre:"Economics", year:2017, call:"657.9 ASS", copies:3, available:3, summary:"A practical guide to bookkeeping and cash-flow planning for small and micro enterprises."},
+  {id:7, title:"The Lion's Share", author:"D. Mulugeta", genre:"Fiction", year:2012, call:"813.4 MUL", copies:3, available:0, summary:"A political satire set in a fictional trading town, following three merchants and a magistrate."},
+  {id:8, title:"Introduction to Web Technologies", author:"Y. Haile", genre:"Computer Science", year:2022, call:"006.7 HAI", copies:6, available:4, summary:"A beginner's course in HTML, CSS, and JavaScript, with a final project chapter on building a static site."},
+  {id:9, title:"Highland Botany", author:"A. Debebe", genre:"Science", year:2016, call:"581.9 DEB", copies:2, available:2, summary:"A field guide to flowering plants of the Ethiopian highlands, organized by elevation band."},
+  {id:10, title:"Letters to a Young Teacher", author:"Z. Kebede", genre:"Education", year:2014, call:"371.1 KEB", copies:3, available:1, summary:"Essays written as letters, addressing classroom management, motivation, and the ethics of grading."},
+  {id:11, title:"Systems of Power", author:"N. Getachew", genre:"History", year:2013, call:"963 GET", copies:2, available:0, summary:"A survey of administrative structures in the Horn of Africa from the 19th century to the present."},
+  {id:12, title:"Cost Estimation for Software Projects", author:"B. Tesfaye", genre:"Computer Science", year:2020, call:"005.1 TES", copies:4, available:3, summary:"Covers effort estimation models, COCOMO, function point analysis, and risk-adjusted budgeting."}
+];
+const USERS = [{ username:"student", password:"library2026" }];
+
+function bookCardHTML(b){
+  const statusClass = b.available > 0 ? 'avail' : 'out';
+  const statusText = b.available > 0 ? `${b.available} available` : 'all copies out';
+  return `<a class="card" href="#book/${b.id}">
+    <span class="call mono">${b.call}</span>
+    <h3>${b.title}</h3>
+    <span class="author">${b.author}</span>
+    <p class="desc">${b.summary.slice(0,90)}${b.summary.length>90?'…':''}</p>
+    <div class="foot"><span>${b.genre} · ${b.year}</span><span class="status ${statusClass}">${statusText}</span></div>
+  </a>`;
+}
+
+let activeGenre = 'All';
+function renderCatalog(){
+  const grid = document.getElementById('catalogGrid');
+  const searchInput = document.getElementById('searchInput');
+  const countEl = document.getElementById('resultCount');
+  const term = (searchInput.value || '').trim().toLowerCase();
+  const results = BOOKS.filter(b => {
+    const matchesGenre = activeGenre === 'All' || b.genre === activeGenre;
+    const matchesTerm = !term || b.title.toLowerCase().includes(term) || b.author.toLowerCase().includes(term) || b.call.toLowerCase().includes(term);
+    return matchesGenre && matchesTerm;
+  });
+  grid.innerHTML = results.map(bookCardHTML).join('') || '<p style="color:var(--muted)">No titles match that search.</p>';
+  countEl.textContent = `${results.length} of ${BOOKS.length} titles`;
+}
+
+function renderFeatured(){
+  const el = document.getElementById('featuredGrid');
+  const featured = BOOKS.filter(b => b.available > 0).slice(0,4);
+  el.innerHTML = featured.map(bookCardHTML).join('');
+}
+
+function renderBook(idParam){
+  const container = document.getElementById('bookDetail');
+  const id = parseInt(idParam, 10);
+  const book = BOOKS.find(b => b.id === id);
+  if (!book){ container.innerHTML = '<p>That title is not in the catalog. <a href="#catalog">Return to the catalog.</a></p>'; return; }
+  const statusClass = book.available > 0 ? 'avail' : 'out';
+  const statusText = book.available > 0 ? `${book.available} of ${book.copies} copies available` : 'All copies currently checked out';
+  container.innerHTML = `<div class="detail">
+    <div class="spine">${book.title}</div>
+    <div class="detail-body">
+      <h1>${book.title}</h1>
+      <p class="author" style="font-size:1rem;">${book.author}</p>
+      <dl class="meta"><dt>Call number</dt><dd>${book.call}</dd><dt>Genre</dt><dd>${book.genre}</dd><dt>Published</dt><dd>${book.year}</dd><dt>Status</dt><dd><span class="status ${statusClass}">${statusText}</span></dd></dl>
+      <p>${book.summary}</p>
+      <button class="btn" id="borrowBtn">Request to borrow</button>
+      <span id="borrowMsg" class="msg" style="display:inline-block; margin-left:12px;"></span>
+    </div></div>`;
+  document.getElementById('borrowBtn').addEventListener('click', () => {
+    const msg = document.getElementById('borrowMsg');
+    msg.style.display = 'inline-block';
+    if (book.available > 0){ msg.textContent = 'Request sent — hold this copy at the front desk within 48 hours.'; msg.className = 'msg show ok'; }
+    else { msg.textContent = 'No copies free right now. You have been added to the waiting list.'; msg.className = 'msg show err'; }
+  });
+}
+
+function router(){
+  const hash = (location.hash || '#home').slice(1);
+  const [route, param] = hash.split('/');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + (route || 'home'));
+  (target || document.getElementById('view-home')).classList.add('active');
+  document.querySelectorAll('nav.main a').forEach(a => a.classList.toggle('active', a.dataset.route === route));
+  if (route === 'catalog') renderCatalog();
+  if (!route || route === 'home') renderFeatured();
+  if (route === 'book') renderBook(param);
+  window.scrollTo(0,0);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  router();
+  document.getElementById('searchInput').addEventListener('input', renderCatalog);
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeGenre = chip.dataset.genre;
+      renderCatalog();
+    });
+  });
+  document.getElementById('homeSearchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const term = document.getElementById('homeSearchInput').value;
+    location.hash = '#catalog';
+    setTimeout(() => { document.getElementById('searchInput').value = term; renderCatalog(); }, 0);
+  });
+  document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value;
+    const msg = document.getElementById('loginMsg');
+    const match = USERS.find(u => u.username === user && u.password === pass);
+    msg.classList.add('show');
+    if (match){ msg.textContent = `Welcome back, ${user}. (Demo session — no server is connected.)`; msg.className = 'msg show ok'; }
+    else { msg.textContent = 'Username or password not recognized. Try "student" / "library2026".'; msg.className = 'msg show err'; }
+  });
+  document.getElementById('contactForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('contactMsg');
+    msg.className = 'msg show ok';
+    msg.textContent = 'Message received. The library desk replies within one business day.';
+    e.target.reset();
+  });
+});
+window.addEventListener('hashchange', router);
+</script>
+</body>
+</html>
